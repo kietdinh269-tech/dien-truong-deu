@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phòng thí nghiệm điện trường đều</title>
+<meta name="description" content="Thí nghiệm ảo về điện trường đều và thế năng điện: con lắc điện, đường sức, lí thuyết.">
+<meta name="claude:search" content="Mô phỏng thí nghiệm điện trường đều bằng con lắc điện giữa hai bản phẳng song song. Người dùng chỉnh hiệu điện thế, khoảng cách bản, khối lượng, điện tích, ghi số liệu và đọc lý thuyết.">
+<style>
+:root{color-scheme:light;--bg:#eef2f1;--card:#fff;--ink:#14272b;--mute:#53686c;--line:#c5d3d2;--pos:#c4362f;--neg:#1f62b8;--acc:#0b7a6e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1f;--card:#17292d;--ink:#e4efee;--mute:#9bb2b4;--line:#31494d;--pos:#ff7a70;--neg:#72aaff;--acc:#4fd0bd}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1f;--card:#17292d;--ink:#e4efee;--mute:#9bb2b4;--line:#31494d;--pos:#ff7a70;--neg:#72aaff;--acc:#4fd0bd}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:1.7rem;margin:8px 0 16px}h2{font-size:1.2rem;margin:28px 0 8px}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+svg{width:100%;display:block}
+label{display:block;margin-bottom:10px}input[type=range]{width:100%;accent-color:var(--acc)}
+output{float:right;font-weight:700}
+button{font:inherit;padding:6px 14px;margin:0 6px 6px 0;border:1px solid var(--acc);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+dl{display:grid;grid-template-columns:1fr auto;margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px}dd{margin:0;font-weight:700}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right}th,td{border-bottom:1px solid var(--line);padding:4px 8px;white-space:nowrap}
+#warn{color:var(--pos);min-height:1.6em;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Thí nghiệm điện trường đều</h1>
+<div class="lab">
+<div class="box">
+<svg id="s" viewBox="0 0 420 390" role="img" aria-label="Con lắc điện giữa hai bản phẳng"></svg>
+<p id="warn" aria-live="polite"></p>
+</div>
+<div class="box">
+<div id="ctl"></div>
+<button id="pw"></button><button id="rev">Đổi cực nguồn</button><button id="sg"></button>
+<dl>
+<dt>Cường độ điện trường E = U/d</dt><dd id="rE"></dd>
+<dt>Lực điện F = |q|E</dt><dd id="rF"></dd>
+<dt>Trọng lực P = mg</dt><dd id="rP"></dd>
+<dt>Lực căng dây T (khi cân bằng)</dt><dd id="rT"></dd>
+<dt>Góc lệch cân bằng θ</dt><dd id="rA"></dd>
+</dl>
+</div>
+</div>
+
+<h2>Bảng số liệu</h2>
+<button id="add">Ghi lần đo</button><button id="clr">Xóa bảng</button>
+<div class="scroll"><table><thead><tr><th>U (V)</th><th>d (cm)</th><th>m (g)</th><th>q (nC)</th><th>E (V/m)</th><th>θ (°)</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2>Quan sát đường sức điện</h2>
+<div class="box" style="max-width:520px">
+<p>Hạt nhẹ rải trên mặt dầu, nhìn từ trên xuống. Bật nguồn (nút phía trên) rồi gõ khay vài lần. Khoảng cách d và hiệu điện thế U lấy theo thanh chỉnh.</p>
+<canvas id="cv" width="420" height="300" style="width:100%" role="img" aria-label="Hạt xếp theo đường sức điện giữa hai bản"></canvas>
+<button id="tap">Gõ khay</button><button id="mix">Rắc lại hạt</button>
+</div>
+
+<h2>Thí nghiệm thế năng điện</h2>
+<div class="box" style="max-width:520px">
+<p>Điện tích trượt không ma sát trên rãnh cách điện nằm ngang. U, d, m, q, dấu điện tích và cực nguồn lấy theo phần điều chỉnh phía trên.</p>
+<label>Vị trí thả (tính từ bản bên trái)<input type="range" id="px" min="0" max="1" step="0.01" value="0.2"></label>
+<canvas id="tn" width="420" height="110" style="width:100%" role="img" aria-label="Điện tích chuyển động giữa hai bản"></canvas>
+<button id="go">Thả điện tích (chiếu chậm)</button>
+<p>Thế năng W<sub>t</sub>: <b id="wt"></b><br><meter id="mt" style="width:100%"></meter><br>Động năng W<sub>đ</sub>: <b id="wd"></b><br><meter id="md" style="width:100%"></meter><br>Tổng W<sub>t</sub> + W<sub>đ</sub>: <b id="wc"></b></p>
+</div>
+
+<h2>Lý thuyết</h2>
+<p><b>Điện trường đều</b> là điện trường mà vectơ cường độ điện trường tại mọi điểm có cùng phương, cùng chiều và cùng độ lớn. Đường sức điện là các đường thẳng song song, cách đều.</p>
+<p>Giữa hai bản kim loại phẳng, rộng, song song, tích điện trái dấu và bằng nhau về độ lớn có điện trường đều (trừ vùng gần mép). Đường sức vuông góc với hai bản, hướng từ bản dương sang bản âm, và <b>E = U/d</b> (V/m).</p>
+<p><b>Lực điện:</b> F = qE. Nếu q &gt; 0 thì F cùng chiều E; nếu q &lt; 0 thì F ngược chiều E.</p>
+<p><b>Công của lực điện:</b> A = qEd′, với d′ là hình chiếu độ dời lên phương của đường sức. Công này không phụ thuộc hình dạng đường đi.</p>
+<p><b>Con lắc điện cân bằng:</b> trọng lực, lực điện và lực căng dây có tổng bằng 0, nên tan θ = F/P = |q|U/(mgd) và T = √(P² + F²).</p>
+<p><b>Thử làm:</b> giữ nguyên d, m, q rồi tăng U và ghi vài lần đo. Kiểm tra xem tan θ có tỉ lệ thuận với U không.</p>
+<h2>Thế năng điện</h2>
+<p><b>Thế năng của điện tích q trong điện trường</b> đặc trưng cho khả năng sinh công của điện trường khi đặt q tại điểm đang xét.</p>
+<p>Trong điện trường đều, chọn mốc thế năng tại bản âm: <b>W<sub>M</sub> = qEd<sub>M</sub></b> (J), với d<sub>M</sub> là khoảng cách từ M đến bản âm.</p>
+<p><b>Công và thế năng:</b> A<sub>MN</sub> = W<sub>M</sub> − W<sub>N</sub>.</p>
+<p><b>Điện thế:</b> V<sub>M</sub> = W<sub>M</sub>/q (V). <b>Hiệu điện thế:</b> U<sub>MN</sub> = V<sub>M</sub> − V<sub>N</sub> = A<sub>MN</sub>/q.</p>
+<p>Nếu chỉ có lực điện sinh công thì W<sub>đ</sub> + W<sub>t</sub> không đổi.</p>
+<p>Đây là mô hình lý tưởng: bỏ qua hiệu ứng mép và điện tích cảm ứng, lấy g = 9,8 m/s².</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const C=[['U','Hiệu điện thế U',0,5000,100,4000,'V'],['d','Khoảng cách hai bản d',6,16,.5,8,'cm'],['m','Khối lượng quả nặng m',.2,5,.1,.5,'g'],['q','Độ lớn điện tích q',1,50,1,20,'nC'],['L','Chiều dài dây',8,15,.5,14,'cm']];
+C.forEach(([k,n,a,b,s,v,u])=>{$('ctl').insertAdjacentHTML('beforeend',`<label>${n}<output id="o${k}"></output><input type="range" id="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`);$(k).oninput=upd});
+let on=true,pol=1,sign=1,th=0,w=0,S,last=0;
+const f=(x,n=2)=>x.toLocaleString('vi-VN',{maximumFractionDigits:n});
+function upd(){
+ const v={};C.forEach(c=>{v[c[0]]=+$(c[0]).value;$('o'+c[0]).textContent=f(v[c[0]])+' '+c[6]});
+ const E=on?v.U/(v.d/100):0,F=v.q*1e-9*E,P=v.m/1000*9.8,k=F/P*pol*sign;
+ const max=Math.asin(Math.min(1,(v.d/2-.5)/v.L));
+ const hit=Math.abs(Math.atan(k))>max;
+ const eq=hit?Math.sign(k)*max:Math.atan(k);
+ S={...v,E,F,P,k,max,eq,hit};
+ $('rE').textContent=f(E,0)+' V/m';$('rF').textContent=f(F*1000,3)+' mN';$('rP').textContent=f(P*1000,3)+' mN';
+ $('rT').textContent=hit?'—':f(Math.hypot(F,P)*1000,3)+' mN';
+ $('rA').textContent=f(Math.abs(eq)*180/Math.PI,1)+'°';
+ $('warn').textContent=hit?'Quả cầu chạm bản! Hãy giảm U, giảm q, tăng d hoặc tăng m.':'';
+ $('pw').textContent=on?'Tắt nguồn':'Bật nguồn';$('sg').textContent='Điện tích: '+(sign>0?'dương':'âm');
+}
+const line=(a,b,c,d,col,wd=2,x='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${wd}" ${x}/>`;
+const text=(x,y,t,col='var(--ink)')=>`<text x="${x}" y="${y}" fill="${col}" text-anchor="middle" font-size="14">${t}</text>`;
+const arrow=(x,y,dx,dy,col,n)=>{const l=Math.hypot(dx,dy);if(l<4)return'';const a=Math.atan2(dy,dx),X=x+dx,Y=y+dy,p=s=>`${X-8*Math.cos(a+s)},${Y-8*Math.sin(a+s)}`;return line(x,y,X,Y,col,2.5)+`<polygon points="${X},${Y} ${p(.45)} ${p(-.45)}" fill="${col}"/>`+text(X+(dx>=0?10:-10),Y+4,n,col)};
+function draw(){
+ const half=S.d*10,l=210-half,r=210+half,x=210+S.L*20*Math.sin(th),y=30+S.L*20*Math.cos(th);
+ const lc=pol>0?'var(--pos)':'var(--neg)',rc=pol>0?'var(--neg)':'var(--pos)';
+ let h=line(150,30,270,30,'var(--ink)',4);
+ if(S.E)for(let i=60;i<=330;i+=45){const o=Math.min(.8,.2+S.E/1e5);h+=line(l,i,r,i,'var(--mute)',1,`opacity="${o}"`)+`<path d="M${210+pol*6} ${i}l${-pol*10} -5v10z" fill="var(--mute)" opacity="${o}"/>`}
+ h+=`<rect x="${l-10}" y="40" width="10" height="310" fill="${lc}"/><rect x="${r}" y="40" width="10" height="310" fill="${rc}"/>`;
+ h+=text(l-5,33,pol>0?'+':'−',lc)+text(r+5,33,pol>0?'−':'+',rc);
+ h+=line(210,30,210,345,'var(--mute)',1,'stroke-dasharray="4 4"')+line(210,30,x,y,'var(--ink)',1.5);
+ h+=`<circle cx="${x}" cy="${y}" r="${7+S.m}" fill="var(--acc)"/>`+text(x,y+4,sign>0?'+':'−','var(--card)');
+ const K=55;
+ h+=arrow(x,y,0,K,'var(--ink)','P')+arrow(x,y,Math.max(-90,Math.min(90,S.k*K)),0,'var(--pos)','F');
+ h+=line(l,366,r,366,'var(--ink)',1)+text(210,384,'d = '+f(S.d)+' cm, U = '+(on?f(S.U,0):0)+' V');
+ $('s').innerHTML=h;
+}
+function tick(t){
+ const dt=Math.min(.03,(t-last)/1000||0);last=t;
+ for(let i=0;i<10;i++){const h=dt/10;w+=(9.8/(S.L/100)*(-Math.sin(th)+S.k*Math.cos(th))-2.5*w)*h;th+=w*h;
+  if(Math.abs(th)>S.max){th=Math.sign(th)*S.max;w=0}}
+ draw();requestAnimationFrame(tick);
+}
+$('pw').onclick=()=>{on=!on;upd()};$('rev').onclick=()=>{pol=-pol;upd()};$('sg').onclick=()=>{sign=-sign;upd()};
+$('add').onclick=()=>$('tb').insertAdjacentHTML('beforeend','<tr>'+[on?S.U:0,S.d,S.m,S.q,S.E,Math.abs(S.eq)*180/Math.PI].map((x,i)=>'<td>'+f(x,i==4?0:1)+(i==5&&S.hit?' (chạm bản)':'')+'</td>').join('')+'</tr>');
+$('clr').onclick=()=>$('tb').innerHTML='';
+upd();requestAnimationFrame(tick);
+const g=$('cv').getContext('2d');let seeds=[];
+function mix(){seeds=[];for(let x=12;x<420;x+=17)for(let y=10;y<300;y+=17)seeds.push({x:x+Math.random()*9-4,y:y+Math.random()*9-4,a:Math.random()*Math.PI});paint()}
+function paint(){
+ const cs=getComputedStyle(document.body),h=S.d*10;g.clearRect(0,0,420,300);
+ g.strokeStyle=cs.color;g.lineWidth=2;g.beginPath();
+ seeds.forEach(s=>{if(Math.abs(Math.abs(s.x-210)-h)<8&&Math.abs(s.y-150)<104)return;const c=Math.cos(s.a)*6,n=Math.sin(s.a)*6;g.moveTo(s.x-c,s.y-n);g.lineTo(s.x+c,s.y+n)});g.stroke();
+ [-1,1].forEach(k=>{g.fillStyle=cs.getPropertyValue(k*pol<0?'--pos':'--neg');g.fillRect(210+k*h-4,50,8,200)});
+}
+$('tap').onclick=()=>{if(S.E){const h=S.d*10,r=Math.min(1,.15+S.E/1e5);seeds.forEach(s=>{let X=0,Y=0;for(let y=50;y<=250;y+=5)[-1,1].forEach(k=>{const dx=s.x-210-k*h,dy=s.y-y,q=-k/(dx*dx+dy*dy+4);X+=q*dx;Y+=q*dy});let t=Math.atan2(Y,X)-s.a;t=Math.atan(Math.tan(t));s.a+=t*r})}else seeds.forEach(s=>s.a+=Math.random()-.5);paint()};
+$('mix').onclick=mix;
+document.addEventListener('input',paint);['pw','rev'].forEach(i=>$(i).addEventListener('click',paint));
+mix();
+let px=.2,vx=0,run=false,t0=0;
+const uj=x=>f(x*1e6,2)+' µJ';
+function pe(x){return sign*S.q*1e-9*S.E*(pol>0?1-x:x)*S.d/100}
+$('px').oninput=()=>{px=+$('px').value;vx=0;run=false};
+$('go').onclick=()=>{px=+$('px').value;vx=0;run=true};
+function step(t){
+ const dt=Math.min(.03,(t-t0)/1000||0)/4;t0=t;
+ if(run){const a=pol*sign*S.F/(S.m/1000);px+=(vx*dt+a*dt*dt/2)/(S.d/100);vx+=a*dt;
+  if(px<=0||px>=1){px=Math.max(0,Math.min(1,px));run=false}}
+ const W0=pe(+$('px').value),W=pe(px),K=W0-W,max=S.q*1e-9*S.E*S.d/100||1;
+ $('wt').textContent=uj(W);$('wd').textContent=uj(K);$('wc').textContent=uj(W0);
+ $('mt').max=$('md').max=max;$('mt').value=Math.abs(W);$('md').value=K;
+ const c=$('tn').getContext('2d'),cs=getComputedStyle(document.body),col=n=>cs.getPropertyValue(n);
+ c.clearRect(0,0,420,110);c.fillStyle=col(pol>0?'--pos':'--neg');c.fillRect(20,10,10,90);
+ c.fillStyle=col(pol>0?'--neg':'--pos');c.fillRect(390,10,10,90);
+ c.fillStyle=col('--mute');c.fillRect(30,66,360,2);
+ c.fillStyle=col('--acc');c.beginPath();c.arc(40+px*340,55,10,0,7);c.fill();
+ c.fillStyle=col('--card');c.font='16px sans-serif';c.textAlign='center';c.fillText(sign>0?'+':'−',40+px*340,60);
+ requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
